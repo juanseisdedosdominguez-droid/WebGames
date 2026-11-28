@@ -1,0 +1,90 @@
+[
+  {
+    "id": "serpent-grid",
+    "title": "Serpent Grid",
+    "category": "Arcade",
+    "description": "Steer across the grid, collect coral fruit, and grow your streak without hitting a wall.",
+    "controls": "Arrow Keys or WASD",
+    "aspectRatio": "1:1",
+    "featured": true,
+    "thumbnail": "/src/assets/images/cover_snake_arcade_1795855422190.jpg",
+    "iframe": "<iframe src=\"/games/snake.html\" title=\"Serpent Grid\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "brick-breaker",
+    "title": "Brick Breaker",
+    "category": "Arcade",
+    "description": "Deflect the ball off a precision paddle to clear multi-tiered rows across escalating levels.",
+    "controls": "Mouse, Touch, or Left / Right",
+    "aspectRatio": "4:3",
+    "featured": false,
+    "thumbnail": "/src/assets/images/cover_brick_breaker_1795855422495.jpg",
+    "iframe": "<iframe src=\"/games/breakout.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "2048-tiles",
+    "title": "2048 Tiles",
+    "category": "Puzzle",
+    "description": "Slide numbered blocks across a 4x4 stone board to merge matching values up to 2048.",
+    "controls": "Arrow Keys, WASD, or Swipe",
+    "aspectRatio": "1:1",
+    "featured": false,
+    "thumbnail": "/src/assets/images/cover_2048_puzzle_1795855423435.jpg",
+    "iframe": "<iframe src=\"/games/2048.html\" title=\"2048 Tiles\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "block-stacker",
+    "title": "Block Stacker",
+    "category": "Puzzle",
+    "description": "Rotate and drop falling tetrominoes into clean horizontal rows with ghost placement guides.",
+    "controls": "Arrows + Space Hard Drop",
+    "aspectRatio": "4:3",
+    "featured": false,
+    "thumbnail": "/src/assets/images/cover_block_stacker_1795855423145.jpg",
+    "iframe": "<iframe src=\"/games/tetris.html\" title=\"Block Stacker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mine-sweep",
+    "title": "Mine Sweep",
+    "category": "Strategy",
+    "description": "Deduce hidden mine positions from adjacent tile counts and flag every hazard cleanly.",
+    "controls": "Left Click Reveal · Right Click Flag",
+    "aspectRatio": "1:1",
+    "featured": false,
+    "thumbnail": "/src/assets/images/cover_mine_sweep_1795855423464.jpg",
+    "iframe": "<iframe src=\"/games/minesweeper.html\" title=\"Mine Sweep\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "sky-hopper",
+    "title": "Sky Hopper",
+    "category": "Arcade",
+    "description": "Time each upward flap to thread an origami glider between architectural teal towers.",
+    "controls": "Space, Up Arrow, or Click",
+    "aspectRatio": "4:5",
+    "featured": false,
+    "thumbnail": "/src/assets/images/cover_sky_hopper_1795855424140.jpg",
+    "iframe": "<iframe src=\"/games/flappy.html\" title=\"Sky Hopper\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "rally-pong",
+    "title": "Rally Pong",
+    "category": "Arcade",
+    "description": "Fast-paced table paddle duel featuring spin physics against CPU or a local second player.",
+    "controls": "Mouse or W / S · 2P Arrows",
+    "aspectRatio": "16:10",
+    "featured": false,
+    "svgKey": "pong",
+    "iframe": "<iframe src=\"/games/pong.html\" title=\"Rally Pong\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "signal-match",
+    "title": "Signal Match",
+    "category": "Puzzle",
+    "description": "Flip minimalist geometric tiles and pair all eight symbols in as few moves as possible.",
+    "controls": "Mouse or Touch",
+    "aspectRatio": "1:1",
+    "featured": false,
+    "svgKey": "memory",
+    "iframe": "<iframe src=\"/games/memory.html\" title=\"Signal Match\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  }
+]

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Block Stacker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #11161D;
+      color: #F3F5F8;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .layout {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .stage {
+      position: relative;
+      border: 1px solid #26303D;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0B0F14;
+    }
+    canvas#board { display: block; width: min(62vw, 270px); height: auto; }
+    .side {
+      width: 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel {
+      background: #192029;
+      border: 1px solid #26303D;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .lbl { color: #8B95A5; font-size: 11px; margin-bottom: 4px; }
+    .val { font-size: 20px; font-weight: 700; }
+    button {
+      background: #242E3B;
+      color: #E2E8F0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover { background: #2F3B4C; }
+    button.primary {
+      background: #D9481E;
+      border-color: #D9481E;
+      color: #FFFFFF;
+      width: auto;
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 15, 20, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 18px;
+    }
+    .overlay.hidden { display: none; }
+    .keys { font-size: 11px; color: #8B95A5; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="stage">
+      <canvas id="board" width="240" height="480"></canvas>
+      <div id="overlay" class="overlay">
+        <h2 id="title">Block Stacker</h2>
+        <p id="desc" style="color:#94A3B8;font-size:13px;">Stack falling pieces and clear full horizontal lines.</p>
+        <button id="startBtn" class="primary" type="button">Start Game</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="lbl">Next Piece</div>
+        <canvas id="next" width="96" height="72" style="display:block;margin:0 auto;"></canvas>
+      </div>
+      <div class="panel">
+        <div class="lbl">Score</div>
+        <div id="score" class="val">0</div>
+      </div>
+      <div class="panel">
+        <div class="lbl">Lines</div>
+        <div id="lines" class="val">0</div>
+      </div>
+      <div class="panel">
+        <div class="lbl">Level</div>
+        <div id="level" class="val">1</div>
+      </div>
+      <button id="pauseBtn" type="button">Pause</button>
+      <div class="keys">
+        ← → Move<br />
+        ↑ Rotate<br />
+        ↓ Soft Drop<br />
+        Space Hard Drop
+      </div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('board');
+    const ctx = canvas.getContext('2d');
+    const nextCanvas = document.getElementById('next');
+    const nctx = nextCanvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const linesEl = document.getElementById('lines');
+    const levelEl = document.getElementById('level');
+    const overlay = document.getElementById('overlay');
+    const titleEl = document.getElementById('title');
+    const descEl = document.getElementById('desc');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+
+    const COLS = 10, ROWS = 20, SZ = 24;
+    const SHAPES = [
+      { m: [[1,1,1,1]], c: '#38BDF8' },
+      { m: [[1,1],[1,1]], c: '#FACC15' },
+      { m: [[0,1,0],[1,1,1]], c: '#A78BFA' },
+      { m: [[1,0,0],[1,1,1]], c: '#FB923C' },
+      { m: [[0,0,1],[1,1,1]], c: '#3B82F6' },
+      { m: [[0,1,1],[1,1,0]], c: '#34D399' },
+      { m: [[1,1,0],[0,1,1]], c: '#F87171' }
+    ];
+
+    let grid, piece, nextPiece, score, lines, level, state = 'MENU', lastDrop = 0;
+
+    function randPiece() {
+      const p = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      return { m: p.m.map(r => r.slice()), c: p.c, x: Math.floor((COLS - p.m[0].length) / 2), y: 0 };
+    }
+
+    function collides(p, ox = 0, oy = 0, mat = p.m) {
+      for (let r = 0; r < mat.length; r++) {
+        for (let c = 0; c < mat[r].length; c++) {
+          if (!mat[r][c]) continue;
+          const nx = p.x + c + ox;
+          const ny = p.y + r + oy;
+          if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+          if (ny >= 0 && grid[ny][nx]) return true;
+        }
+      }
+      return false;
+    }
+
+    function rotateMat(m) {
+      return m[0].map((_, i) => m.map(row => row[i]).reverse());
+    }
+
+    function merge() {
+      piece.m.forEach((row, r) => row.forEach((v, c) => {
+        if (v && piece.y + r >= 0) grid[piece.y + r][piece.x + c] = piece.c;
+      }));
+      let cleared = 0;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (grid[r].every(Boolean)) {
+          grid.splice(r, 1);
+          grid.unshift(Array(COLS).fill(null));
+          cleared++;
+          r++;
+        }
+      }
+      if (cleared) {
+        const pts = [0, 100, 300, 500, 800][cleared] * level;
+        score += pts;
+        lines += cleared;
+        level = Math.floor(lines / 8) + 1;
+        scoreEl.textContent = score;
+        linesEl.textContent = lines;
+        levelEl.textContent = level;
+      }
+      piece = nextPiece;
+      nextPiece = randPiece();
+      drawNext();
+      if (collides(piece)) {
+        state = 'OVER';
+        titleEl.textContent = 'Game Over';
+        descEl.textContent = 'Final Score: ' + score + ' · Lines: ' + lines;
+        startBtn.textContent = 'Play Again';
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    function drawNext() {
+      nctx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+      const m = nextPiece.m;
+      const bw = m[0].length * 18;
+      const bh = m.length * 18;
+      const ox = (nextCanvas.width - bw) / 2;
+      const oy = (nextCanvas.height - bh) / 2;
+      nctx.fillStyle = nextPiece.c;
+      m.forEach((row, r) => row.forEach((v, c) => {
+        if (v) nctx.fillRect(ox + c * 18 + 1, oy + r * 18 + 1, 16, 16);
+      }));
+    }
+
+    function startGame() {
+      grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+      score = 0; lines = 0; level = 1;
+      scoreEl.textContent = '0'; linesEl.textContent = '0'; levelEl.textContent = '1';
+      piece = randPiece();
+      nextPiece = randPiece();
+      drawNext();
+      state = 'PLAYING';
+      pauseBtn.textContent = 'Pause';
+      overlay.classList.add('hidden');
+      lastDrop = performance.now();
+    }
+
+    function draw() {
+      ctx.fillStyle = '#0B0F14';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#151D27';
+      for (let c = 1; c < COLS; c++) {
+        ctx.beginPath(); ctx.moveTo(c * SZ, 0); ctx.lineTo(c * SZ, canvas.height); ctx.stroke();
+      }
+      for (let r = 1; r < ROWS; r++) {
+        ctx.beginPath(); ctx.moveTo(0, r * SZ); ctx.lineTo(canvas.width, r * SZ); ctx.stroke();
+      }
+
+      if (!grid) return;
+      grid.forEach((row, r) => row.forEach((color, c) => {
+        if (color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(c * SZ + 1, r * SZ + 1, SZ - 2, SZ - 2);
+        }
+      }));
+
+      if (piece) {
+        let gy = 0;
+        while (!collides(piece, 0, gy + 1)) gy++;
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        piece.m.forEach((row, r) => row.forEach((v, c) => {
+          if (v) ctx.fillRect((piece.x + c) * SZ + 1, (piece.y + gy + r) * SZ + 1, SZ - 2, SZ - 2);
+        }));
+
+        ctx.fillStyle = piece.c;
+        piece.m.forEach((row, r) => row.forEach((v, c) => {
+          if (v) ctx.fillRect((piece.x + c) * SZ + 1, (piece.y + r) * SZ + 1, SZ - 2, SZ - 2);
+        }));
+      }
+    }
+
+    function loop(now) {
+      const interval = Math.max(110, 680 - (level - 1) * 65);
+      if (state === 'PLAYING' && now - lastDrop >= interval) {
+        lastDrop = now;
+        if (!collides(piece, 0, 1)) piece.y++;
+        else merge();
+      }
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key)) e.preventDefault();
+      if (state !== 'PLAYING') {
+        if (e.key === ' ' && state !== 'PAUSED') startGame();
+        return;
+      }
+      if (e.key === 'ArrowLeft' && !collides(piece, -1, 0)) piece.x--;
+      else if (e.key === 'ArrowRight' && !collides(piece, 1, 0)) piece.x++;
+      else if (e.key === 'ArrowDown') {
+        if (!collides(piece, 0, 1)) { piece.y++; score += 1; scoreEl.textContent = score; }
+      } else if (e.key === 'ArrowUp') {
+        const rot = rotateMat(piece.m);
+        if (!collides(piece, 0, 0, rot)) piece.m = rot;
+      } else if (e.key === ' ') {
+        while (!collides(piece, 0, 1)) { piece.y++; score += 2; }
+        scoreEl.textContent = score;
+        merge();
+      }
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      if (state === 'PLAYING') {
+        state = 'PAUSED';
+        pauseBtn.textContent = 'Resume';
+        titleEl.textContent = 'Paused';
+        descEl.textContent = 'Click Resume to continue stacking.';
+        startBtn.textContent = 'Resume';
+        overlay.classList.remove('hidden');
+      } else if (state === 'PAUSED') {
+        state = 'PLAYING';
+        pauseBtn.textContent = 'Pause';
+        overlay.classList.add('hidden');
+        lastDrop = performance.now();
+      }
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (state === 'PAUSED') pauseBtn.click();
+      else startGame();
+    });
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

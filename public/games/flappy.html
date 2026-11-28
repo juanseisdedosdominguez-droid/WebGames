@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Hopper</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #11161D;
+      color: #F3F5F8;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .shell {
+      width: min(94vw, 460px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #192029;
+      border: 1px solid #26303D;
+      border-radius: 10px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .lbl { color: #8B95A5; font-size: 12px; margin-right: 4px; }
+    .val { font-weight: 700; }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border: 1px solid #26303D;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0F172A;
+    }
+    canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      padding: 24px;
+    }
+    .overlay.hidden { display: none; }
+    button.primary {
+      background: #D9481E;
+      border: 1px solid #D9481E;
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hud">
+      <div><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+      <div><span class="lbl">Best</span><span id="best" class="val">0</span></div>
+    </div>
+    <div class="stage">
+      <canvas id="game" width="400" height="500"></canvas>
+      <div id="overlay" class="overlay">
+        <h2 id="title">Sky Hopper</h2>
+        <p id="desc" style="color:#CBD5E1;font-size:14px;max-width:260px;">Press Space, Up Arrow, or click anywhere to flap between the teal towers.</p>
+        <button id="startBtn" class="primary" type="button">Start Flight</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const overlay = document.getElementById('overlay');
+    const titleEl = document.getElementById('title');
+    const descEl = document.getElementById('desc');
+    const startBtn = document.getElementById('startBtn');
+
+    const BEST_KEY = 'pocketarcade_skyhopper_best';
+    let best = Number(localStorage.getItem(BEST_KEY) || 0);
+    bestEl.textContent = best;
+
+    let bird, pipes, score, frame, state = 'MENU';
+
+    function resetGame() {
+      bird = { x: 100, y: 230, vy: 0, r: 14 };
+      pipes = [];
+      score = 0;
+      frame = 0;
+      scoreEl.textContent = '0';
+      state = 'PLAYING';
+      overlay.classList.add('hidden');
+      flap();
+    }
+
+    function flap() {
+      if (state !== 'PLAYING') return;
+      bird.vy = -7.2;
+    }
+
+    function endGame() {
+      state = 'OVER';
+      if (score > best) {
+        best = score;
+        localStorage.setItem(BEST_KEY, String(best));
+        bestEl.textContent = best;
+      }
+      titleEl.textContent = 'Flight Ended';
+      descEl.textContent = 'Score: ' + score + ' · Best: ' + best;
+      startBtn.textContent = 'Play Again';
+      overlay.classList.remove('hidden');
+    }
+
+    function update() {
+      if (state !== 'PLAYING') return;
+      frame++;
+      bird.vy += 0.38;
+      bird.y += bird.vy;
+
+      if (frame % 95 === 0) {
+        const gap = 132;
+        const topH = 60 + Math.random() * (canvas.height - gap - 130);
+        pipes.push({ x: canvas.width + 20, w: 54, top: topH, gap, passed: false });
+      }
+
+      for (const p of pipes) {
+        p.x -= 2.7;
+        if (!p.passed && p.x + p.w < bird.x) {
+          p.passed = true;
+          score++;
+          scoreEl.textContent = score;
+        }
+        const inX = bird.x + bird.r - 3 > p.x && bird.x - bird.r + 3 < p.x + p.w;
+        if (inX && (bird.y - bird.r + 3 < p.top || bird.y + bird.r - 3 > p.top + p.gap)) {
+          endGame();
+          return;
+        }
+      }
+      pipes = pipes.filter(p => p.x + p.w > -20);
+
+      if (bird.y + bird.r > canvas.height - 24 || bird.y - bird.r < 0) {
+        endGame();
+      }
+    }
+
+    function draw() {
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, '#1E293B');
+      grad.addColorStop(0.65, '#EA580C');
+      grad.addColorStop(1, '#FDBA74');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (const p of pipes) {
+        ctx.fillStyle = '#0F766E';
+        ctx.fillRect(p.x, 0, p.w, p.top);
+        ctx.fillRect(p.x, p.top + p.gap, p.w, canvas.height - (p.top + p.gap));
+        ctx.fillStyle = '#14B8A6';
+        ctx.fillRect(p.x - 3, p.top - 14, p.w + 6, 14);
+        ctx.fillRect(p.x - 3, p.top + p.gap, p.w + 6, 14);
+      }
+
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, canvas.height - 24, canvas.width, 24);
+
+      if (bird) {
+        ctx.save();
+        ctx.translate(bird.x, bird.y);
+        ctx.rotate(Math.min(0.6, Math.max(-0.5, bird.vy * 0.06)));
+        ctx.fillStyle = '#FFFBEB';
+        ctx.beginPath();
+        ctx.moveTo(16, 0);
+        ctx.lineTo(-12, -11);
+        ctx.lineTo(-6, 0);
+        ctx.lineTo(-12, 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#D9481E';
+        ctx.beginPath();
+        ctx.moveTo(16, 0);
+        ctx.lineTo(6, -4);
+        ctx.lineTo(6, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('pointerdown', () => {
+      if (state === 'PLAYING') flap();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') {
+        e.preventDefault();
+        if (state === 'PLAYING') flap();
+        else resetGame();
+      }
+    });
+    startBtn.addEventListener('click', resetGame);
+    bird = { x: 100, y: 230, vy: 0, r: 14 };
+    pipes = [];
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
