@@ -1,17 +1,21 @@
 export function isSafeIframeUrl(rawUrl) {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith('/')) return !trimmed.startsWith('//');
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed || trimmed.startsWith('//')) return false;
+
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      return false;
+    }
   }
+
+  return true;
 }
 
 export function parseIframeString(iframeHtml, fallbackTitle) {
-  const trimmed = iframeHtml.trim();
+  const trimmed = String(iframeHtml || '').trim();
   if (!trimmed) return null;
 
   if (!trimmed.startsWith('<')) {
@@ -40,7 +44,7 @@ export function parseIframeString(iframeHtml, fallbackTitle) {
 }
 
 export function buildIframeSnippet(src, title) {
-  const safeTitle = title.replace(/"/g, '&quot;');
-  const safeSrc = src.replace(/"/g, '&quot;');
+  const safeTitle = String(title || '').replace(/"/g, '&quot;');
+  const safeSrc = String(src || '').replace(/"/g, '&quot;');
   return `<iframe src="${safeSrc}" title="${safeTitle}" loading="lazy" allow="fullscreen" allowfullscreen></iframe>`;
 }

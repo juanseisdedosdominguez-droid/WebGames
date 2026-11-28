@@ -7,8 +7,8 @@
     "controls": "Arrow Keys or WASD",
     "aspectRatio": "1:1",
     "featured": true,
-    "thumbnail": "/src/assets/images/cover_snake_arcade_1795855422190.jpg",
-    "iframe": "<iframe src=\"/games/snake.html\" title=\"Serpent Grid\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "thumbnail": "./src/assets/images/cover_snake_arcade_1795855422190.jpg",
+    "iframe": "<iframe src=\"./games/snake.html\" title=\"Serpent Grid\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
   },
   {
     "id": "brick-breaker",
@@ -18,8 +18,8 @@
     "controls": "Mouse, Touch, or Left / Right",
     "aspectRatio": "4:3",
     "featured": false,
-    "thumbnail": "/src/assets/images/cover_brick_breaker_1795855422495.jpg",
-    "iframe": "<iframe src=\"/games/breakout.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "thumbnail": "./src/assets/images/cover_brick_breaker_1795855422495.jpg",
+    "iframe": "<iframe src=\"./games/breakout.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
   },
   {
     "id": "2048-tiles",
@@ -29,8 +29,8 @@
     "controls": "Arrow Keys, WASD, or Swipe",
     "aspectRatio": "1:1",
     "featured": false,
-    "thumbnail": "/src/assets/images/cover_2048_puzzle_1795855423435.jpg",
-    "iframe": "<iframe src=\"/games/2048.html\" title=\"2048 Tiles\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "thumbnail": "./src/assets/images/cover_2048_puzzle_1795855423435.jpg",
+    "iframe": "<iframe src=\"./games/2048.html\" title=\"2048 Tiles\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
   },
   {
     "id": "block-stacker",
@@ -40,8 +40,8 @@
     "controls": "Arrows + Space Hard Drop",
     "aspectRatio": "4:3",
     "featured": false,
-    "thumbnail": "/src/assets/images/cover_block_stacker_1795855423145.jpg",
-    "iframe": "<iframe src=\"/games/tetris.html\" title=\"Block Stacker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "thumbnail": "./src/assets/images/cover_block_stacker_1795855423145.jpg",
+    "iframe": "<iframe src=\"./games/tetris.html\" title=\"Block Stacker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
   },
   {
     "id": "mine-sweep",
@@ -51,8 +51,8 @@
     "controls": "Left Click Reveal · Right Click Flag",
     "aspectRatio": "1:1",
     "featured": false,
-    "thumbnail": "/src/assets/images/cover_mine_sweep_1795855423464.jpg",
-    "iframe": "<iframe src=\"/games/minesweeper.html\" title=\"Mine Sweep\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "thumbnail": "./src/assets/images/cover_mine_sweep_1795855423464.jpg",
+    "iframe": "<iframe src=\"./games/minesweeper.html\" title=\"Mine Sweep\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
   },
   {
     "id": "sky-hopper",
@@ -62,8 +62,8 @@
     "controls": "Space, Up Arrow, or Click",
     "aspectRatio": "4:5",
     "featured": false,
-    "thumbnail": "/src/assets/images/cover_sky_hopper_1795855424140.jpg",
-    "iframe": "<iframe src=\"/games/flappy.html\" title=\"Sky Hopper\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "thumbnail": "./src/assets/images/cover_sky_hopper_1795855424140.jpg",
+    "iframe": "<iframe src=\"./games/flappy.html\" title=\"Sky Hopper\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
   },
   {
     "id": "rally-pong",
@@ -74,7 +74,7 @@
     "aspectRatio": "16:10",
     "featured": false,
     "svgKey": "pong",
-    "iframe": "<iframe src=\"/games/pong.html\" title=\"Rally Pong\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/pong.html\" title=\"Rally Pong\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
   },
   {
     "id": "signal-match",
@@ -85,6 +85,6 @@
     "aspectRatio": "1:1",
     "featured": false,
     "svgKey": "memory",
-    "iframe": "<iframe src=\"/games/memory.html\" title=\"Signal Match\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/memory.html\" title=\"Signal Match\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
   }
 ]
