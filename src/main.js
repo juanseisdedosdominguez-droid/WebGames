@@ -320,6 +320,17 @@ function renderCatalogView() {
         </div>
       </div>
     `;
+  } else if (allGames.length === 0) {
+    gridAreaHtml = `
+      <div class="state-card">
+        <h2>No games in catalog</h2>
+        <p>Add an iframe entry to <code class="font-mono">games.json</code> or add a custom game below.</p>
+        <div style="margin-top:1.25rem;display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" data-action="open-add">Add Game</button>
+          <button type="button" class="btn-secondary" data-action="open-json">View games.json</button>
+        </div>
+      </div>
+    `;
   } else if (filtered.length === 0) {
     const emptyMsg =
       state.activeTab === 'Favorites'
@@ -599,7 +610,7 @@ function renderAddModal() {
               id="game-iframe-input"
               name="iframeInput"
               rows="3"
-              placeholder='<iframe src="./games/snake.html" title="My Game" allowfullscreen></iframe>'
+              placeholder='<iframe src="https://example.com/game" title="My Game" allowfullscreen></iframe>'
               class="field-control is-mono"
             ></textarea>
           </div>
